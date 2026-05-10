@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RekiMap - 歴史学習マップ サポート</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&display=swap');
+
+:root {
+  --bg-deep: #0B1120;
+  --bg-main: #0F1729;
+  --bg-card: #1A2440;
+  --bg-card-hover: #1E2D4D;
+  --text-primary: #E8ECF4;
+  --text-secondary: #8B95A8;
+  --text-tertiary: #5A6478;
+  --accent-purple: #B07AFF;
+  --accent-blue: #4DA3FF;
+  --accent-green: #4ADE80;
+  --accent-amber: #FBBF24;
+  --border: rgba(255,255,255,0.08);
+  --glow-purple: rgba(176,122,255,0.3);
+  --glow-blue: rgba(77,163,255,0.3);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Noto Sans JP', sans-serif;
+  background: var(--bg-deep);
+  color: var(--text-primary);
+  line-height: 1.8;
+  min-height: 100vh;
+}
+
+.bg-grid {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+  background-size: 60px 60px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.glow-orb {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(120px);
+  pointer-events: none;
+  z-index: 0;
+}
+.glow-orb.purple { width: 400px; height: 400px; background: var(--glow-purple); top: -100px; right: -100px; opacity: 0.4; }
+.glow-orb.blue { width: 350px; height: 350px; background: var(--glow-blue); bottom: 10%; left: -80px; opacity: 0.3; }
+
+.container {
+  position: relative;
+  z-index: 1;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* Header */
+header {
+  padding: 60px 0 40px;
+  text-align: center;
+}
+
+.app-icon {
+  width: 100px;
+  height: 100px;
+  border-radius: 22px;
+  margin-bottom: 20px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+}
+
+h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-bottom: 4px;
+}
+
+h1 span {
+  background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.subtitle {
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+  font-weight: 300;
+}
+
+/* Nav */
+nav {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin-bottom: 48px;
+  flex-wrap: wrap;
+}
+
+nav a {
+  padding: 8px 20px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 400;
+  transition: all 0.2s;
+}
+
+nav a:hover, nav a.active {
+  background: var(--bg-card);
+  color: var(--text-primary);
+  border-color: rgba(255,255,255,0.15);
+}
+
+/* Sections */
+section {
+  margin-bottom: 48px;
+}
+
+h2 {
+  font-size: 1.3rem;
+  font-weight: 500;
+  margin-bottom: 16px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+h3 {
+  font-size: 1.05rem;
+  font-weight: 500;
+  margin: 24px 0 8px;
+  color: var(--accent-blue);
+}
+
+p {
+  color: var(--text-secondary);
+  margin-bottom: 12px;
+  font-weight: 300;
+  font-size: 0.95rem;
+}
+
+/* Feature cards */
+.features {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.feature-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  transition: all 0.2s;
+}
+
+.feature-card:hover {
+  background: var(--bg-card-hover);
+  border-color: rgba(255,255,255,0.12);
+  transform: translateY(-2px);
+}
+
+.feature-icon {
+  font-size: 1.5rem;
+  margin-bottom: 8px;
+}
+
+.feature-card h4 {
+  font-size: 0.9rem;
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+
+.feature-card p {
+  font-size: 0.8rem;
+  margin: 0;
+}
+
+/* FAQ */
+.faq-item {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px 24px;
+  margin-bottom: 10px;
+}
+
+.faq-item summary {
+  cursor: pointer;
+  font-weight: 500;
+  font-size: 0.95rem;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.faq-item summary::after {
+  content: '+';
+  font-size: 1.2rem;
+  color: var(--text-tertiary);
+  transition: transform 0.2s;
+}
+
+.faq-item[open] summary::after {
+  transform: rotate(45deg);
+}
+
+.faq-item .faq-body {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+/* Contact */
+.contact-box {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+  text-align: center;
+}
+
+.contact-box a {
+  color: var(--accent-blue);
+  text-decoration: none;
+  font-weight: 400;
+}
+
+.contact-box a:hover {
+  text-decoration: underline;
+}
+
+/* Badge */
+.badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.badge-free { background: rgba(74,222,128,0.15); color: var(--accent-green); }
+.badge-pro { background: rgba(176,122,255,0.15); color: var(--accent-purple); }
+
+/* Stats */
+.stats {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  margin: 24px 0;
+  flex-wrap: wrap;
+}
+
+.stat {
+  text-align: center;
+  padding: 16px 24px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  min-width: 120px;
+}
+
+.stat-num {
+  font-size: 1.6rem;
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.stat-label {
+  font-size: 0.75rem;
+  color: var(--text-tertiary);
+  margin-top: 2px;
+}
+
+/* Footer */
+footer {
+  text-align: center;
+  padding: 40px 0;
+  color: var(--text-tertiary);
+  font-size: 0.8rem;
+  border-top: 1px solid var(--border);
+}
+
+footer a {
+  color: var(--text-secondary);
+  text-decoration: none;
+  margin: 0 12px;
+}
+
+footer a:hover { color: var(--text-primary); }
+
+@media (max-width: 560px) {
+  .features { grid-template-columns: 1fr; }
+  .stats { flex-direction: column; align-items: center; }
+  h1 { font-size: 1.6rem; }
+  header { padding: 40px 0 24px; }
+}
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="glow-orb purple"></div>
+<div class="glow-orb blue"></div>
+
+<div class="container">
+
+<header>
+  <h1><span>RekiMap</span></h1>
+  <p class="subtitle">歴史学習マップ — つながりで覚える日本史と世界史</p>
+</header>
+
+<nav>
+  <a href="index.html" class="active">サポート</a>
+  <a href="privacy.html">プライバシーポリシー</a>
+</nav>
+
+<div class="stats">
+  <div class="stat"><div class="stat-num">19</div><div class="stat-label">時代</div></div>
+  <div class="stat"><div class="stat-num">2,400+</div><div class="stat-label">クイズ</div></div>
+  <div class="stat"><div class="stat-num">260+</div><div class="stat-label">関連キーワード</div></div>
+</div>
+
+<section>
+  <h2>RekiMapとは</h2>
+  <p>RekiMapは、日本史の人物・事件・制度・文化を「因果関係マップ」で可視化し、同時代の世界史も地図上で学べる歴史学習アプリです。</p>
+  <p>一問一答の丸暗記ではなく「つながり」で覚えるから、記憶に残る学びを実現します。中学受験の社会対策はもちろん、大人の学び直しやクイズ好きの方にもおすすめです。</p>
+
+  <div class="features">
+    <div class="feature-card">
+      <div class="feature-icon">🗺️</div>
+      <h4>因果関係マップ</h4>
+      <p>人物・事件・制度・文化のつながりを視覚的に把握</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🌏</div>
+      <h4>世界同時代マップ</h4>
+      <p>同じ時代の世界の出来事を地図上で比較</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📝</div>
+      <h4>2,400問以上のクイズ</h4>
+      <p>人物・出来事・年号・ランダムから選択して挑戦</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🔄</div>
+      <h4>苦手克服モード</h4>
+      <p>間違えた問題だけを集中的に再挑戦</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>料金プラン</h2>
+  <p>
+    <span class="badge badge-free">無料</span>
+    縄文時代〜平安後期（8時代）のマップ・クイズをご利用いただけます。
+  </p>
+  <p>
+    <span class="badge badge-pro">Pro ¥1,000</span>
+    鎌倉時代〜戦後昭和（残り11時代）を解放。全19時代・2,400問以上のクイズが使い放題になります。買い切り型のため、一度のお支払いで永久にご利用いただけます。
+  </p>
+</section>
+
+<section>
+  <h2>よくあるご質問</h2>
+
+  <details class="faq-item">
+    <summary>購入を復元するには？</summary>
+    <div class="faq-body">
+      <p>設定画面の「購入を復元」ボタンをタップしてください。同じApple IDでサインインしていれば、機種変更後も再購入なしでPro機能をお使いいただけます。</p>
+    </div>
+  </details>
+
+  <details class="faq-item">
+    <summary>サブスクリプション（定期課金）ですか？</summary>
+    <div class="faq-body">
+      <p>いいえ。RekiMap Proは買い切り型（Non-Consumable）です。一度購入すれば追加料金は一切発生しません。</p>
+    </div>
+  </details>
+
+  <details class="faq-item">
+    <summary>対応しているiOSバージョンは？</summary>
+    <div class="faq-body">
+      <p>iOS 17.0以降のiPhone・iPadに対応しています。</p>
+    </div>
+  </details>
+
+  <details class="faq-item">
+    <summary>歴史データの正確性は？</summary>
+    <div class="faq-body">
+      <p>中学受験の定番参考書に準拠したデータを使用し、手動で校正を行っています。誤りを発見された場合は、下記のお問い合わせ先までご連絡ください。</p>
+    </div>
+  </details>
+
+  <details class="faq-item">
+    <summary>オフラインで使えますか？</summary>
+    <div class="faq-body">
+      <p>はい。すべてのコンテンツはアプリ内に含まれているため、インターネット接続なしでご利用いただけます。通塾中の電車の中でも安心です。</p>
+    </div>
+  </details>
+
+  <details class="faq-item">
+    <summary>学習データは引き継げますか？</summary>
+    <div class="faq-body">
+      <p>学習データは端末内に保存されます。現時点ではiCloudでの同期には対応しておりませんが、今後のアップデートで対応を検討しています。</p>
+    </div>
+  </details>
+</section>
+
+<section>
+  <h2>お問い合わせ</h2>
+  <div class="contact-box">
+    <p>ご不明点・不具合報告・ご要望はお気軽にどうぞ</p>
+    <p><a href="mailto:contact@kou-works.jp">contact@kou-works.jp</a></p>
+  </div>
+</section>
+
+<footer>
+  <p>© 2026 kouworks. All rights reserved.</p>
+  <p>
+    <a href="index.html">サポート</a>
+    <a href="privacy.html">プライバシーポリシー</a>
+  </p>
+</footer>
+
+</div>
+</body>
+</html>
